@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Random Arena</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:white;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:22px 18px 12px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;letter-spacing:-1px}
+.logo span{color:#a46bff}
+.profile{background:#20212b;padding:10px 14px;border-radius:14px}
+.balance{margin:12px 16px;background:linear-gradient(120deg,#6835bb,#a04ee8);padding:22px;border-radius:20px}
+.balance small{opacity:.8}
+.money{font-size:30px;font-weight:900;margin-top:8px}
+.section{padding:20px 17px 8px;font-size:19px;font-weight:800}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px}
+.game{background:#1b1c25;border:1px solid #292a36;border-radius:17px;padding:17px;min-height:125px;cursor:pointer}
+.game:active{transform:scale(.97)}
+.game .emoji{font-size:32px;margin-bottom:12px}
+.game b{font-size:16px}
+.game p{font-size:12px;color:#999;margin-bottom:0}
+.banner{margin:12px 16px;background:#20212b;border-radius:18px;padding:18px}
+.banner b{font-size:18px}
+.banner p{color:#aaa;font-size:13px}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#171820;border-top:1px solid #292a35;display:flex;justify-content:space-around;padding:12px 3px calc(12px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:#92929f;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+nav button strong{font-size:21px}
+nav button.active{color:#b27aff}
+.page{display:none}
+.page.active{display:block}
+.action{background:#9858ef;color:white;border:0;padding:12px 20px;border-radius:12px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">RANDOM<span>ARENA</span></div>
+ <div class="profile">👤 <span id="username">Player</span></div>
+</header>
+
+<div id="home" class="page active">
+ <div class="balance">
+  <small>ТВОЙ БАЛАНС</small>
+  <div class="money">⭐ <span id="coins">1000</span></div>
+  <small>Демо-баллы · не имеют денежной стоимости</small>
+ </div>
+
+ <div class="section">🎮 Популярные игры</div>
+ <div class="games">
+  <div class="game" onclick="play('Crash')">
+   <div class="emoji">🚀</div><b>Crash</b><p>Проверь свою удачу</p>
+  </div>
+  <div class="game" onclick="play('Mines')">
+   <div class="emoji">💣</div><b>Mines</b><p>Найди безопасные клетки</p>
+  </div>
+  <div class="game" onclick="play('Plinko')">
+   <div class="emoji">🎯</div><b>Plinko</b><p>Падающий шарик</p>
+  </div>
+  <div class="game" onclick="play('Hockey')">
+   <div class="emoji">🏒</div><b>Hockey</b><p>Играй и забивай</p>
+  </div>
+ </div>
+
+ <div class="banner">
+  <b>🏆 Random Arena</b>
+  <p>Твоя игровая площадка. Исследуй игры, соревнуйся и развивай профиль!</p>
+ </div>
+</div>
+
+<div id="games" class="page">
+ <div class="section">🎮 Все игры</div>
+ <div class="games">
+  <div class="game" onclick="play('Crash')">🚀<p>Crash</p></div>
+  <div class="game" onclick="play('Mines')">💣<p>Mines</p></div>
+  <div class="game" onclick="play('Plinko')">🎯<p>Plinko</p></div>
+  <div class="game" onclick="play('Hockey')">🏒<p>Hockey</p></div>
+ </div>
+</div>
+
+<div id="cases" class="page">
+ <div class="section">🎁 Кейсы</div>
+ <div class="banner">
+  <div style="font-size:45px">🎁</div>
+  <b>Скоро открытие!</b>
+  <p>Здесь появятся коллекционные предметы и бесплатные награды.</p>
+ </div>
+</div>
+
+<div id="profile" class="page">
+ <div class="section">👤 Мой профиль</div>
+ <div class="banner">
+  <div style="font-size:40px">👤</div>
+  <h2 id="profileName">Player</h2>
+  <p>Игрок Random Arena</p>
+  <b>⭐ Баланс: <span id="profileCoins">1000</span></b>
+ </div>
+</div>
+
+<nav>
+ <button class="active" onclick="tab('home',this)"><strong>⌂</strong>Главная</button>
+ <button onclick="tab('games',this)"><strong>🎮</strong>Игры</button>
+ <button onclick="tab('cases',this)"><strong>🎁</strong>Кейсы</button>
+ <button onclick="tab('profile',this)"><strong>👤</strong>Профиль</button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const user=tg?.initDataUnsafe?.user;
+const name=user?.first_name || 'Player';
+
+document.getElementById('username').textContent=name;
+document.getElementById('profileName').textContent=name;
+
+function tab(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+
+function play(game){
+ if(tg?.showAlert) tg.showAlert(game+' — скоро появится!');
+ else alert(game+' — скоро появится!');
+}
+</script>
+</body>
+</html>
