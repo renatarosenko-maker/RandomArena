@@ -34,14 +34,15 @@ header{padding:22px 18px;display:flex;justify-content:space-between;align-items:
 .action{width:100%;border:0;border-radius:13px;padding:15px;background:#9858ed;color:white;font-size:15px;font-weight:bold;margin-top:14px}
 .history{margin:0 16px;background:#1c1d27;border-radius:16px;padding:17px}
 .history p{color:#999;font-size:13px}
-nav{position:fixed;bottom:0;left:0;width:100%;background:#191a22;border-top:1px solid #30313c;display:flex;justify-content:space-around;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
-nav button{border:0;background:none;color:#92929f;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#191a22;border-top:1px solid #30313c;display:flex;justify-content:space-around;padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:100}
+nav button{border:0;background:none;color:#92929f;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 20px}
 nav strong{font-size:21px}
 nav button.active{color:#b27aff}
-#kg-check{position:fixed;bottom:75px;left:10px;right:10px;z-index:99999;background:#202433;color:white;padding:14px;border-radius:12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#kg-check{position:relative;margin:20px 10px 100px;background:#202433;color:white;padding:14px;border-radius:12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">RANDOM<span>ARENA</span></div>
  <div>⭐ <b id="headerBalance">1000</b></div>
@@ -66,7 +67,7 @@ nav button.active{color:#b27aff}
  <div class="section">👤 Мой профиль</div>
  <div class="profile-card">
   <div class="userrow">
-   <div class="avatar" id="avatar">👤</div>
+   <div class="avatar">🎮</div>
    <div>
     <div class="username" id="username">Player</div>
     <div class="uid" id="userId">ID: DEMO</div>
@@ -74,14 +75,14 @@ nav button.active{color:#b27aff}
   </div>
   <div class="stats">
    <div class="stat"><b id="profileBalance">⭐ 1000</b><p>Баланс</p></div>
-   <div class="stat"><b id="gamesPlayed">0</b><p>Сыграно игр</p></div>
-   <div class="stat"><b id="wins">0</b><p>Победы</p></div>
-   <div class="stat"><b id="losses">0</b><p>Поражения</p></div>
+   <div class="stat"><b>0</b><p>Сыграно игр</p></div>
+   <div class="stat"><b>0</b><p>Победы</p></div>
+   <div class="stat"><b>0</b><p>Поражения</p></div>
   </div>
   <button class="action" onclick="topUp()">＋ Пополнить баланс</button>
  </div>
  <div class="section">📜 История операций</div>
- <div class="history" id="history">
+ <div class="history">
   <b>Пока нет операций</b>
   <p>Здесь будут отображаться пополнения и игровые операции.</p>
  </div>
@@ -90,82 +91,97 @@ nav button.active{color:#b27aff}
 <div id="games" class="page">
  <div class="section">🎮 Все игры</div>
  <div class="games">
-  <div class="game"><div>🚀</div><b>Crash</b></div>
-  <div class="game"><div>💣</div><b>Mines</b></div>
-  <div class="game"><div>🎯</div><b>Plinko</b></div>
-  <div class="game"><div>🏒</div><b>Hockey</b></div>
+  <div class="game"><div>🚀</div><b>Crash</b><p>Скоро открытие</p></div>
+  <div class="game"><div>💣</div><b>Mines</b><p>Скоро открытие</p></div>
+  <div class="game"><div>🎯</div><b>Plinko</b><p>Скоро открытие</p></div>
+  <div class="game"><div>🏒</div><b>Hockey</b><p>Скоро открытие</p></div>
  </div>
 </div>
 
 <nav>
- <button class="active" onclick="tab('home',this)"><strong>⌂</strong>Главная</button>
- <button onclick="tab('games',this)"><strong>🎮</strong>Игры</button>
- <button onclick="tab('profile',this)"><strong>👤</strong>Профиль</button>
+ <button class="active" data-tab="home" onclick="tab('home',this)">
+  <strong>⌂</strong>Главная
+ </button>
+ <button data-tab="games" onclick="tab('games',this)">
+  <strong>🎮</strong>Игры
+ </button>
+ <button data-tab="profile" onclick="tab('profile',this)">
+  <strong>👤</strong>Профиль
+ </button>
 </nav>
 
 <script>
-const tg=window.Telegram?.WebApp;
-tg?.ready();
-tg?.expand();
-
-const user=tg?.initDataUnsafe?.user;
-const name=user?.first_name || 'Player';
-const id=user?.id || 'DEMO';
-
-let balance=Number(localStorage.getItem('ra_balance') || 1000);
-let operations=JSON.parse(localStorage.getItem('ra_history') || '[]');
-
-document.getElementById('username').textContent=name;
-document.getElementById('userId').textContent='ID: '+id;
-document.getElementById('avatar').textContent=user?.photo_url ? '👤' : '🎮';
-
-function update(){
- document.getElementById('headerBalance').textContent=balance;
- document.getElementById('homeBalance').textContent=balance;
- document.getElementById('profileBalance').textContent='⭐ '+balance;
- document.getElementById('history').innerHTML=operations.length
- ? operations.map(x=>'<p>'+x+'</p>').join('')
- : '<b>Пока нет операций</b><p>Здесь будут отображаться пополнения и игровые операции.</p>';
- localStorage.setItem('ra_balance',balance);
- localStorage.setItem('ra_history',JSON.stringify(operations));
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
 }
 
-function tab(id,btn){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
+const user = tg?.initDataUnsafe?.user || null;
+
+document.getElementById('username').textContent =
+  user?.first_name || 'Player';
+
+document.getElementById('userId').textContent =
+  'ID: ' + (user?.id || 'DEMO');
+
+let balance = Number(localStorage.getItem('ra_balance') || 1000);
+
+function updateBalance() {
+  document.getElementById('headerBalance').textContent = balance;
+  document.getElementById('homeBalance').textContent = balance;
+  document.getElementById('profileBalance').textContent = '⭐ ' + balance;
+  localStorage.setItem('ra_balance', balance);
 }
 
-function topUp(){
- const msg='Настоящее пополнение пока подключается. Минимум — 50 звёзд.';
- if(tg?.showAlert) tg.showAlert(msg);
- else alert(msg);
+function tab(page, button) {
+  document.querySelectorAll('.page').forEach(function(element) {
+    element.classList.remove('active');
+  });
+
+  const selectedPage = document.getElementById(page);
+  if (selectedPage) selectedPage.classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(function(element) {
+    element.classList.remove('active');
+  });
+
+  button.classList.add('active');
 }
 
-update();
+function topUp() {
+  const message = 'Настоящее пополнение пока подключается. Минимум — 50 звёзд.';
+  if (tg?.showAlert) {
+    tg.showAlert(message);
+  } else {
+    alert(message);
+  }
+}
 
-// Диагностика Kidsgram
-// Проверка содержимого tgWebAppData
-(() => {
+updateBalance();
+
+// Диагностика Kidsgram — без показа секретных данных
+(function() {
   const params = new URLSearchParams(location.search);
   const raw = params.get('tgWebAppData') || '';
   const data = new URLSearchParams(raw);
   const userRaw = data.get('user');
 
-  let user = null;
+  let parsedUser = null;
   try {
-    user = userRaw ? JSON.parse(userRaw) : null;
-  } catch(e) {}
+    parsedUser = userRaw ? JSON.parse(userRaw) : null;
+  } catch (error) {}
 
   const result = {
-    tgWebAppDataLength: raw.length,
+    webApp: !!tg,
+    initDataLength: tg?.initData?.length || 0,
+    tgWebAppData: params.has('tgWebAppData'),
+    dataLength: raw.length,
     dataFields: [...data.keys()].join(', ') || 'нет',
     userFieldExists: !!userRaw,
-    userJsonValid: !!user,
-    userIdExists: !!user?.id,
-    usernameExists: !!user?.username,
-    firstNameExists: !!user?.first_name,
+    userJsonValid: !!parsedUser,
+    userIdExists: !!parsedUser?.id,
+    usernameExists: !!parsedUser?.username,
     hashExists: !!data.get('hash'),
     signatureExists: !!data.get('signature')
   };
@@ -173,6 +189,13 @@ update();
   const box = document.createElement('div');
   box.id = 'kg-check';
   box.textContent = 'ПРОВЕРКА KIDSGRAM\n' +
-    Object.entries(result).map(([k,v]) => k + ': ' + v).join('\n');
+    Object.entries(result).map(function(entry) {
+      return entry[0] + ': ' + entry[1];
+    }).join('\n');
+
   document.body.appendChild(box);
 })();
+</script>
+
+</body>
+</html>
