@@ -38,7 +38,7 @@ nav{position:fixed;bottom:0;left:0;width:100%;background:#191a22;border-top:1px 
 nav button{border:0;background:none;color:#92929f;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 20px}
 nav strong{font-size:21px}
 nav button.active{color:#b27aff}
-#kg-check{position:relative;margin:20px 10px 100px;background:#202433;color:white;padding:14px;border-radius:12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#kg-check{margin:20px 10px 100px;background:#202433;color:white;padding:14px;border-radius:12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -67,10 +67,10 @@ nav button.active{color:#b27aff}
  <div class="section">👤 Мой профиль</div>
  <div class="profile-card">
   <div class="userrow">
-   <div class="avatar">🎮</div>
+   <div class="avatar" id="avatar">🎮</div>
    <div>
-    <div class="username" id="username">Player</div>
-    <div class="uid" id="userId">ID: DEMO</div>
+    <div class="username" id="username">Загрузка...</div>
+    <div class="uid" id="userId">ID: ...</div>
    </div>
   </div>
   <div class="stats">
@@ -99,102 +99,93 @@ nav button.active{color:#b27aff}
 </div>
 
 <nav>
- <button class="active" data-tab="home" onclick="tab('home',this)">
+ <button class="active" onclick="tab('home',this)">
   <strong>⌂</strong>Главная
  </button>
- <button data-tab="games" onclick="tab('games',this)">
+ <button onclick="tab('games',this)">
   <strong>🎮</strong>Игры
  </button>
- <button data-tab="profile" onclick="tab('profile',this)">
+ <button onclick="tab('profile',this)">
   <strong>👤</strong>Профиль
  </button>
 </nav>
 
 <script>
-const tg = window.Telegram?.WebApp;
-if (tg) {
-  tg.ready();
-  tg.expand();
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+// Получаем пользователя Kidsgram
+const params=new URLSearchParams(location.search);
+const rawData=params.get('tgWebAppData')||'';
+const webData=new URLSearchParams(rawData);
+
+let user=null;
+try{
+ user=JSON.parse(webData.get('user')||'null');
+}catch(error){
+ user=null;
 }
 
-const user = tg?.initDataUnsafe?.user || null;
+// Показываем настоящий профиль
+const usernameElement=document.getElementById('username');
+const idElement=document.getElementById('userId');
+const avatarElement=document.getElementById('avatar');
 
-document.getElementById('username').textContent =
-  user?.first_name || 'Player';
+if(user){
+ usernameElement.textContent=user.username
+  ? '@'+user.username
+  : user.first_name||'Игрок Kidsgram';
 
-document.getElementById('userId').textContent =
-  'ID: ' + (user?.id || 'DEMO');
+ idElement.textContent='Kidsgram ID: '+user.id;
 
-let balance = Number(localStorage.getItem('ra_balance') || 1000);
-
-function updateBalance() {
-  document.getElementById('headerBalance').textContent = balance;
-  document.getElementById('homeBalance').textContent = balance;
-  document.getElementById('profileBalance').textContent = '⭐ ' + balance;
-  localStorage.setItem('ra_balance', balance);
+ avatarElement.textContent=user.first_name
+  ? user.first_name.charAt(0).toUpperCase()
+  : '🎮';
+}else{
+ usernameElement.textContent='Пользователь не найден';
+ idElement.textContent='ID не получен';
 }
 
-function tab(page, button) {
-  document.querySelectorAll('.page').forEach(function(element) {
-    element.classList.remove('active');
-  });
+// Демонстрационный баланс
+let balance=Number(localStorage.getItem('ra_balance')||1000);
 
-  const selectedPage = document.getElementById(page);
-  if (selectedPage) selectedPage.classList.add('active');
-
-  document.querySelectorAll('nav button').forEach(function(element) {
-    element.classList.remove('active');
-  });
-
-  button.classList.add('active');
+function updateBalance(){
+ document.getElementById('headerBalance').textContent=balance;
+ document.getElementById('homeBalance').textContent=balance;
+ document.getElementById('profileBalance').textContent='⭐ '+balance;
+ localStorage.setItem('ra_balance',balance);
 }
 
-function topUp() {
-  const message = 'Настоящее пополнение пока подключается. Минимум — 50 звёзд.';
-  if (tg?.showAlert) {
-    tg.showAlert(message);
-  } else {
-    alert(message);
-  }
+function tab(page,button){
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+ document.getElementById(page).classList.add('active');
+
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.remove('active');
+ });
+ button.classList.add('active');
+}
+
+function topUp(){
+ const message='Пополнение пока подключается. Минимум — 50 Stars.';
+ if(tg?.showAlert) tg.showAlert(message);
+ else alert(message);
 }
 
 updateBalance();
 
-// Диагностика Kidsgram — без показа секретных данных
-(function() {
-  const params = new URLSearchParams(location.search);
-  const raw = params.get('tgWebAppData') || '';
-  const data = new URLSearchParams(raw);
-  const userRaw = data.get('user');
-
-  let parsedUser = null;
-  try {
-    parsedUser = userRaw ? JSON.parse(userRaw) : null;
-  } catch (error) {}
-
-  const result = {
-    webApp: !!tg,
-    initDataLength: tg?.initData?.length || 0,
-    tgWebAppData: params.has('tgWebAppData'),
-    dataLength: raw.length,
-    dataFields: [...data.keys()].join(', ') || 'нет',
-    userFieldExists: !!userRaw,
-    userJsonValid: !!parsedUser,
-    userIdExists: !!parsedUser?.id,
-    usernameExists: !!parsedUser?.username,
-    hashExists: !!data.get('hash'),
-    signatureExists: !!data.get('signature')
-  };
-
-  const box = document.createElement('div');
-  box.id = 'kg-check';
-  box.textContent = 'ПРОВЕРКА KIDSGRAM\n' +
-    Object.entries(result).map(function(entry) {
-      return entry[0] + ': ' + entry[1];
-    }).join('\n');
-
-  document.body.appendChild(box);
-})();
+// Диагностика
+const check=document.createElement('div');
+check.id='kg-check';
+check.textContent=
+ 'ПРОВЕРКА KIDSGRAM\n'+
+ 'WebApp: '+!!tg+'\n'+
+ 'Пользователь найден: '+!!user+'\n'+
+ 'ID получен: '+!!user?.id+'\n'+
+ 'Username получен: '+!!user?.username;
+document.body.appendChild(check);
 </script>
 
 </body>
