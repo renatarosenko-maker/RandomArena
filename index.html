@@ -32,17 +32,16 @@ header{padding:22px 18px;display:flex;justify-content:space-between;align-items:
 .stat b{font-size:19px}
 .stat p{font-size:11px;color:#999;margin:6px 0 0}
 .action{width:100%;border:0;border-radius:13px;padding:15px;background:#9858ed;color:white;font-size:15px;font-weight:bold;margin-top:14px}
-.secondary{background:#282936}
 .history{margin:0 16px;background:#1c1d27;border-radius:16px;padding:17px}
 .history p{color:#999;font-size:13px}
 nav{position:fixed;bottom:0;left:0;width:100%;background:#191a22;border-top:1px solid #30313c;display:flex;justify-content:space-around;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;color:#92929f;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
 nav strong{font-size:21px}
 nav button.active{color:#b27aff}
+#kg-check{position:fixed;bottom:75px;left:10px;right:10px;z-index:99999;background:#202433;color:white;padding:14px;border-radius:12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-
 <header>
  <div class="logo">RANDOM<span>ARENA</span></div>
  <div>⭐ <b id="headerBalance">1000</b></div>
@@ -74,26 +73,13 @@ nav button.active{color:#b27aff}
    </div>
   </div>
   <div class="stats">
-   <div class="stat">
-    <b id="profileBalance">⭐ 1000</b>
-    <p>Баланс</p>
-   </div>
-   <div class="stat">
-    <b id="gamesPlayed">0</b>
-    <p>Сыграно игр</p>
-   </div>
-   <div class="stat">
-    <b id="wins">0</b>
-    <p>Победы</p>
-   </div>
-   <div class="stat">
-    <b id="losses">0</b>
-    <p>Поражения</p>
-   </div>
+   <div class="stat"><b id="profileBalance">⭐ 1000</b><p>Баланс</p></div>
+   <div class="stat"><b id="gamesPlayed">0</b><p>Сыграно игр</p></div>
+   <div class="stat"><b id="wins">0</b><p>Победы</p></div>
+   <div class="stat"><b id="losses">0</b><p>Поражения</p></div>
   </div>
   <button class="action" onclick="topUp()">＋ Пополнить баланс</button>
  </div>
-
  <div class="section">📜 История операций</div>
  <div class="history" id="history">
   <b>Пока нет операций</b>
@@ -152,33 +138,35 @@ function tab(id,btn){
 }
 
 function topUp(){
- const msg='Настоящее пополнение ⭐ пока подключается. Минимальная сумма — 50 звёзд. Текущий баланс: '+balance;
+ const msg='Настоящее пополнение пока подключается. Минимум — 50 звёзд.';
  if(tg?.showAlert) tg.showAlert(msg);
  else alert(msg);
 }
 
 update();
-</script>
-<script>
+
+// Диагностика Kidsgram
 (() => {
-  const tg = window.Telegram?.WebApp;
-  const user = tg?.initDataUnsafe?.user;
+ const params=new URLSearchParams(location.search);
+ const hash=new URLSearchParams(location.hash.replace(/^#/,''));
 
-  const box = document.createElement("div");
-  box.style.cssText = `
-    position:fixed; bottom:10px; left:10px; right:10px;
-    z-index:99999; background:#202433; color:white;
-    padding:15px; border-radius:12px; font-size:14px;
-  `;
+ const result={
+  webApp:!!tg,
+  initDataLength:tg?.initData?.length || 0,
+  initDataUnsafeUser:!!tg?.initDataUnsafe?.user,
+  tgWebAppData:params.has('tgWebAppData'),
+  userParam:params.has('user'),
+  startParam:params.has('startapp') || params.has('start'),
+  urlParameters:[...params.keys()].join(', ') || 'нет',
+  hashParameters:[...hash.keys()].join(', ') || 'нет'
+ };
 
-  box.innerHTML = `
-    <b>Проверка Kidsgram</b><br>
-    WebApp: ${tg ? "найден" : "не найден"}<br>
-    Player ID: ${user?.id ?? "не получен"}<br>
-    Username: ${user?.username ?? "не получен"}
-  `;
-
-  document.body.appendChild(box);
+ const box=document.createElement('div');
+ box.id='kg-check';
+ box.textContent='ПРОВЕРКА KIDSGRAM\n'+
+  Object.entries(result).map(([k,v])=>k+': '+v).join('\n');
+ document.body.appendChild(box);
 })();
-</script></body>
+</script>
+</body>
 </html>
