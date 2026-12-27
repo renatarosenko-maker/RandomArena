@@ -146,27 +146,33 @@ function topUp(){
 update();
 
 // Диагностика Kidsgram
+// Проверка содержимого tgWebAppData
 (() => {
- const params=new URLSearchParams(location.search);
- const hash=new URLSearchParams(location.hash.replace(/^#/,''));
+  const params = new URLSearchParams(location.search);
+  const raw = params.get('tgWebAppData') || '';
+  const data = new URLSearchParams(raw);
+  const userRaw = data.get('user');
 
- const result={
-  webApp:!!tg,
-  initDataLength:tg?.initData?.length || 0,
-  initDataUnsafeUser:!!tg?.initDataUnsafe?.user,
-  tgWebAppData:params.has('tgWebAppData'),
-  userParam:params.has('user'),
-  startParam:params.has('startapp') || params.has('start'),
-  urlParameters:[...params.keys()].join(', ') || 'нет',
-  hashParameters:[...hash.keys()].join(', ') || 'нет'
- };
+  let user = null;
+  try {
+    user = userRaw ? JSON.parse(userRaw) : null;
+  } catch(e) {}
 
- const box=document.createElement('div');
- box.id='kg-check';
- box.textContent='ПРОВЕРКА KIDSGRAM\n'+
-  Object.entries(result).map(([k,v])=>k+': '+v).join('\n');
- document.body.appendChild(box);
+  const result = {
+    tgWebAppDataLength: raw.length,
+    dataFields: [...data.keys()].join(', ') || 'нет',
+    userFieldExists: !!userRaw,
+    userJsonValid: !!user,
+    userIdExists: !!user?.id,
+    usernameExists: !!user?.username,
+    firstNameExists: !!user?.first_name,
+    hashExists: !!data.get('hash'),
+    signatureExists: !!data.get('signature')
+  };
+
+  const box = document.createElement('div');
+  box.id = 'kg-check';
+  box.textContent = 'ПРОВЕРКА KIDSGRAM\n' +
+    Object.entries(result).map(([k,v]) => k + ': ' + v).join('\n');
+  document.body.appendChild(box);
 })();
-</script>
-</body>
-</html>
