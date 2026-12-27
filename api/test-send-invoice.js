@@ -1,4 +1,3 @@
-
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -8,9 +7,7 @@ export default async function handler(req, res) {
   const key = process.env.TEST_INVOICE_KEY;
 
   if (!token || !key) {
-    return res.status(500).json({
-      error: "BOT_TOKEN or TEST_INVOICE_KEY missing"
-    });
+    return res.status(500).json({ error: "Missing environment variables" });
   }
 
   if (req.query.key !== key) {
@@ -22,29 +19,24 @@ export default async function handler(req, res) {
       `https://api-kidsgram.duckdns.org/bot${token}/sendInvoice`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           chat_id: 1780243462,
           title: "RandomArena — тест",
           description: "Тестовое пополнение баланса",
           payload: "randomarena_test_50",
           currency: "XTR",
-          prices: [
-            { label: "50 Stars", amount: 50 }
-          ]
+          prices: [{ label: "50 Stars", amount: 50 }]
         })
       }
     );
 
-    const data = await response.json();
+    const raw = await response.text();
 
     return res.status(200).json({
       http_status: response.status,
-      api_ok: data.ok,
-      description: data.description || null,
-      invoice_sent: Boolean(data.ok && data.result)
+      response: raw
     });
   } catch (error) {
     return res.status(500).json({
