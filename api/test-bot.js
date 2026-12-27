@@ -1,4 +1,3 @@
-
 export default async function handler(req, res) {
   const token = process.env.BOT_TOKEN;
 
@@ -8,26 +7,25 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      `https://api-kidsgram.duckdns.org/bot${token}/getUpdates`,
-      { method: "POST" }
+      `https://api-kidsgram.duckdns.org/bot${token}/getMe`,
+      {
+        method: "POST",
+        signal: AbortSignal.timeout(15000)
+      }
     );
 
     const data = await response.json();
 
     return res.status(200).json({
-      ok: data.ok,
-      updates: (data.result || []).map(update => ({
-        update_id: update.update_id,
-        message: update.message ? {
-          chat_id: update.message.chat?.id,
-          user_id: update.message.from?.id,
-          username: update.message.from?.username,
-          text: update.message.text
-        } : null
-      })),
-      error: data.description || null
+      http_status: response.status,
+      api_ok: data.ok,
+      description: data.description || null,
+      bot: data.result || data.bot || null
     });
   } catch (error) {
-    return res.status(500).json({ error: String(error) });
+    return res.status(500).json({
+      error: "Connection error",
+      details: String(error)
+    });
   }
 }
