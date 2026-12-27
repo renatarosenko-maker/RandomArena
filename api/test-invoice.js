@@ -1,9 +1,5 @@
 
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
   const token = process.env.BOT_TOKEN;
 
   if (!token) {
@@ -12,35 +8,38 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      `https://api.telegram.org/bot${token}/createInvoiceLink`,
+      `https://api-kidsgram.duckdns.org/bot${token}/createInvoiceLink`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
-          title: "RandomArena — тест",
-          description: "Тестовый счёт на 50 Stars",
+          title: "RandomArena Test",
+          description: "Test invoice for 50 Stars",
           payload: "randomarena_test_50",
           currency: "XTR",
-          prices: [{ label: "50 Stars", amount: 50 }]
+          prices: [
+            { label: "50 Stars", amount: 50 }
+          ]
         })
       }
     );
 
     const data = await response.json();
 
-    if (!data.ok) {
-      return res.status(400).json({
-        ok: false,
-        error: data.description
-      });
-    }
-
     return res.status(200).json({
-      ok: true,
-      invoice_url: data.result
+      http_status: response.status,
+      api_ok: data.ok,
+      error_code: data.error_code || null,
+      description: data.description || null,
+      invoice_created: Boolean(data.result)
     });
-  } catch {
-    return res.status(500).json({ error: "Server error" });
+
+  } catch (error) {
+    return res.status(500).json({
+      error: "Connection error",
+      details: String(error)
+    });
   }
 }
-
