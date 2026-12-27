@@ -1,118 +1,118 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RandomArena</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101116;color:white;font-family:Arial,sans-serif;padding-bottom:90px}
-header{padding:22px 18px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:22px;font-weight:900}
-.logo span{color:#a66bff}
-.balance{margin:0 16px;padding:21px;background:linear-gradient(130deg,#6533ad,#a24ee7);border-radius:19px}
-.small{font-size:12px;color:#ded0f4}
-.money{font-size:32px;font-weight:900;margin:9px 0}
-.section{padding:23px 17px 13px;font-size:19px;font-weight:bold}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
-.game{background:#1c1d27;border:1px solid #30313c;border-radius:17px;padding:17px;min-height:110px}
-.game div{font-size:30px;margin-bottom:10px}
-.game p{color:#aaa;font-size:12px;margin-bottom:0}
+body{
+  margin:0;background:#090b13;color:white;
+  font-family:Arial,sans-serif;padding:20px;
+}
+.app{max-width:500px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:900;color:#a78bfa}
+.balance{
+  background:#191b2b;padding:12px 16px;
+  border-radius:14px;color:#c4b5fd;font-weight:bold;
+}
+h1{font-size:29px;margin-top:35px}
+.subtitle{color:#9295aa}
+.card{
+  background:#151827;border:1px solid #292d43;
+  border-radius:18px;padding:20px;margin-top:18px;
+}
+.profile{display:flex;align-items:center;gap:14px}
+.avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:#7655e9;display:grid;place-items:center;
+  font-size:22px;font-weight:bold;
+}
+.muted{color:#9295aa;font-size:13px}
+.action{
+  width:100%;border:0;border-radius:13px;
+  padding:16px;background:#8057ed;color:white;
+  font-size:16px;font-weight:bold;margin-top:16px;
+}
+.action:disabled{opacity:.6}
+.game{
+  background:#1b1e30;padding:18px;
+  border-radius:14px;margin-top:12px;
+}
+.game b{font-size:17px}
+nav{display:flex;gap:8px;margin-top:25px}
+nav button{
+  flex:1;padding:13px 5px;border:0;border-radius:12px;
+  background:#191b2b;color:#aaa;font-size:13px;
+}
+nav button.active{background:#7655e9;color:white}
 .page{display:none}
 .page.active{display:block}
-.profile-card{margin:5px 16px 15px;background:#1c1d27;border:1px solid #30313c;border-radius:20px;padding:20px}
-.avatar{width:70px;height:70px;border-radius:22px;background:#57318b;display:flex;align-items:center;justify-content:center;font-size:34px}
-.userrow{display:flex;align-items:center;gap:15px}
-.username{font-size:20px;font-weight:bold}
-.uid{color:#999;font-size:12px;margin-top:5px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.stat{background:#282936;padding:14px;border-radius:13px}
-.stat b{font-size:19px}
-.stat p{font-size:11px;color:#999;margin:6px 0 0}
-.action{width:100%;border:0;border-radius:13px;padding:15px;background:#9858ed;color:white;font-size:15px;font-weight:bold;margin-top:14px}
-.history{margin:0 16px;background:#1c1d27;border-radius:16px;padding:17px}
-.history p{color:#999;font-size:13px}
-nav{position:fixed;bottom:0;left:0;width:100%;background:#191a22;border-top:1px solid #30313c;display:flex;justify-content:space-around;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
-nav button{border:0;background:none;color:#92929f;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
-nav strong{font-size:21px}
-nav button.active{color:#b27aff}
-#authStatus{margin:15px 16px;background:#202433;padding:15px;border-radius:12px;font-size:13px;line-height:1.6}
 </style>
 </head>
+
 <body>
+<div class="app">
 
 <header>
- <div class="logo">RANDOM<span>ARENA</span></div>
- <div>⭐ <b id="headerBalance">1000</b></div>
+  <div class="logo">⚡ RandomArena</div>
+  <div class="balance">⭐ <span id="headerBalance">—</span></div>
 </header>
 
-<div id="home" class="page active">
- <div class="balance">
-  <div class="small">ТВОЙ БАЛАНС</div>
-  <div class="money">⭐ <span id="homeBalance">1000</span></div>
-  <div class="small">Демонстрационный баланс</div>
- </div>
- <div class="section">🎮 Игры</div>
- <div class="games">
-  <div class="game"><div>🚀</div><b>Crash</b><p>Скоро открытие</p></div>
-  <div class="game"><div>💣</div><b>Mines</b><p>Скоро открытие</p></div>
-  <div class="game"><div>🎯</div><b>Plinko</b><p>Скоро открытие</p></div>
-  <div class="game"><div>🏒</div><b>Hockey</b><p>Скоро открытие</p></div>
- </div>
-</div>
-
-<div id="profile" class="page">
- <div class="section">👤 Мой профиль</div>
- <div class="profile-card">
-  <div class="userrow">
-   <div class="avatar" id="avatar">🎮</div>
-   <div>
-    <div class="username" id="username">Загрузка...</div>
-    <div class="uid" id="userId">ID: проверяется</div>
-   </div>
-  </div>
-  <div class="stats">
-   <div class="stat"><b id="profileBalance">⭐ 1000</b><p>Демо-баланс</p></div>
-   <div class="stat"><b>0</b><p>Сыграно игр</p></div>
-   <div class="stat"><b>0</b><p>Победы</p></div>
-   <div class="stat"><b>0</b><p>Поражения</p></div>
-  </div>
-  <button class="action" onclick="topUp()">＋ Пополнить баланс</button>
- </div>
- <div class="section">📜 История операций</div>
- <div class="history">
-  <b>Пока нет операций</b>
-  <p>Здесь будут отображаться пополнения и игровые операции.</p>
- </div>
-</div>
-
-<div id="games" class="page">
- <div class="section">🎮 Все игры</div>
- <div class="games">
-  <div class="game"><div>🚀</div><b>Crash</b></div>
-  <div class="game"><div>💣</div><b>Mines</b></div>
-  <div class="game"><div>🎯</div><b>Plinko</b></div>
-  <div class="game"><div>🏒</div><b>Hockey</b></div>
- </div>
-</div>
-
-<div id="authStatus">
- <b>Проверка Kidsgram</b><br>
- Выполняется проверка...
-</div>
-
 <nav>
- <button class="active" onclick="tab('home',this)"><strong>⌂</strong>Главная</button>
- <button onclick="tab('games',this)"><strong>🎮</strong>Игры</button>
- <button onclick="tab('profile',this)"><strong>👤</strong>Профиль</button>
+  <button class="active" onclick="showPage('home',this)">Главная</button>
+  <button onclick="showPage('games',this)">Игры</button>
+  <button onclick="showPage('profile',this)">Профиль</button>
 </nav>
+
+<section id="home" class="page active">
+  <h1>Добро пожаловать!</h1>
+  <p class="subtitle">Твоя арена случайных игр.</p>
+
+  <div class="card">
+    <div class="profile">
+      <div class="avatar" id="avatar">?</div>
+      <div>
+        <b id="username">Загрузка...</b>
+        <div class="muted" id="userId">Проверяем Kidsgram</div>
+      </div>
+    </div>
+
+    <p class="muted">Твой баланс</p>
+    <h1>⭐ <span id="homeBalance">—</span></h1>
+
+    <button class="action" onclick="topUp()">＋ Пополнить баланс</button>
+  </div>
+
+  <div class="card">
+    <b>🎮 Играй и побеждай</b>
+    <p class="muted">Выбирай игру и участвуй в RandomArena.</p>
+  </div>
+</section>
+
+<section id="games" class="page">
+  <h1>Игры</h1>
+  <div class="game">🚀 <b>Crash</b><p class="muted">Скоро появится</p></div>
+  <div class="game">💣 <b>Mines</b><p class="muted">Скоро появится</p></div>
+  <div class="game">🎯 <b>Plinko</b><p class="muted">Скоро появится</p></div>
+  <div class="game">🏒 <b>Hockey</b><p class="muted">Скоро появится</p></div>
+</section>
+
+<section id="profile" class="page">
+  <h1>Профиль</h1>
+  <div class="card">
+    <b id="profileName">Загрузка...</b>
+    <p class="muted" id="profileId">Kidsgram ID: —</p>
+    <p>Баланс: ⭐ <span id="profileBalance">—</span></p>
+  </div>
+</section>
+
+</div>
 
 <script>
 const tg = window.Telegram?.WebApp;
-tg?.ready();
-tg?.expand();
 
 const params = new URLSearchParams(location.search);
 const initData = params.get('tgWebAppData') || '';
@@ -122,43 +122,37 @@ let user = null;
 
 try {
   user = JSON.parse(webData.get('user') || 'null');
-} catch (error) {
+} catch(e) {
   user = null;
 }
 
-const name = user?.first_name || user?.username || 'Player';
-const id = user?.id || 'не получен';
-
-document.getElementById('username').textContent =
-  user?.username ? '@' + user.username : name;
-
-document.getElementById('userId').textContent = 'ID: ' + id;
-
-document.getElementById('avatar').textContent =
-  name.charAt(0).toUpperCase();
-
-function tab(id, btn) {
+function showPage(page, button) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+
+  document.getElementById(page).classList.add('active');
+  button.classList.add('active');
 }
 
-function topUp() {
-  const msg = 'Пополнение пока подключается. Минимум — 50 Stars.';
-  if (tg?.showAlert) tg.showAlert(msg);
-  else alert(msg);
+function showMessage(message) {
+  if (tg?.showAlert) tg.showAlert(message);
+  else alert(message);
 }
 
 async function checkAuth() {
-  const box = document.getElementById('authStatus');
-
-  if (!initData || !user?.id) {
-    box.innerHTML = '<b>❌ Kidsgram</b><br>Данные пользователя не найдены. Открой RandomArena через меню бота.';
+  if (!user || !user.id) {
+    document.getElementById('username').textContent = 'Пользователь не найден';
+    document.getElementById('userId').textContent = 'Открой игру через меню бота';
     return;
   }
 
-  box.textContent = 'Проверяем подпись Kidsgram...';
+  const name = user.username ? '@' + user.username : (user.first_name || 'Игрок');
+
+  document.getElementById('username').textContent = name;
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('userId').textContent = 'Kidsgram ID: ' + user.id;
+  document.getElementById('profileId').textContent = 'Kidsgram ID: ' + user.id;
+  document.getElementById('avatar').textContent = name.charAt(0).toUpperCase();
 
   try {
     const response = await fetch('/api/me', {
@@ -169,28 +163,51 @@ async function checkAuth() {
 
     const result = await response.json();
 
-    if (response.ok && result.ok && result.user) {
-      document.getElementById('username').textContent =
-        result.user.username ? '@' + result.user.username :
-        result.user.first_name || 'Player';
-
-      document.getElementById('userId').textContent =
-        'ID: ' + result.user.id;
-
-      box.textContent =
-        '✅ Авторизация подтверждена!\nKidsgram ID: ' + result.user.id;
-    } else {
-      box.textContent =
-        '❌ Авторизация не прошла.\nПричина: ' +
-        (result.error || 'Неизвестная ошибка') +
-        '\nПока баланс не подключён.';
+    if (response.ok && result.user) {
+      const balance = Number(result.user.balance || 0);
+      document.getElementById('headerBalance').textContent = balance;
+      document.getElementById('homeBalance').textContent = balance;
+      document.getElementById('profileBalance').textContent = balance;
     }
-  } catch (error) {
-    box.textContent =
-      '❌ Не удалось связаться с сервером. Проверь подключение и попробуй снова.';
+  } catch(error) {
+    console.error('Ошибка загрузки баланса:', error);
   }
 }
 
+async function topUp() {
+  if (!initData || !user?.id) {
+    showMessage('Не удалось получить данные Kidsgram. Открой игру через меню бота.');
+    return;
+  }
+
+  const button = document.querySelector('.action');
+  button.disabled = true;
+  button.textContent = 'Создаём счёт...';
+
+  try {
+    const response = await fetch('/api/create-invoice', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({initData})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || 'Не удалось создать счёт');
+    }
+
+    showMessage('Счёт на 50 Stars отправлен в чат с ботом RandomArena. Перейди в чат и оплати его.');
+    button.textContent = 'Счёт отправлен';
+
+  } catch(error) {
+    showMessage(error.message || 'Ошибка создания счёта');
+    button.textContent = '＋ Пополнить баланс';
+    button.disabled = false;
+  }
+}
+
+if (tg) tg.ready();
 checkAuth();
 </script>
 </body>
