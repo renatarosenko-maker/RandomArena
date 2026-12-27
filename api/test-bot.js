@@ -1,3 +1,4 @@
+
 export default async function handler(req, res) {
   const token = process.env.BOT_TOKEN;
 
@@ -10,7 +11,7 @@ export default async function handler(req, res) {
       `https://api-kidsgram.duckdns.org/bot${token}/getMe`,
       {
         method: "POST",
-        signal: AbortSignal.timeout(15000)
+        signal: AbortSignal.timeout(20000)
       }
     );
 
@@ -20,12 +21,18 @@ export default async function handler(req, res) {
       http_status: response.status,
       api_ok: data.ok,
       description: data.description || null,
-      bot: data.result || data.bot || null
+      bot: data.result || null
     });
+
   } catch (error) {
     return res.status(500).json({
-      error: "Connection error",
-      details: String(error)
+      error: error.name,
+      message: error.message,
+      cause: error.cause ? {
+        name: error.cause.name,
+        code: error.cause.code,
+        message: error.cause.message
+      } : null
     });
   }
 }
