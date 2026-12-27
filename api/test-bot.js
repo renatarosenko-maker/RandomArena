@@ -8,22 +8,26 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      `https://api-kidsgram.duckdns.org/bot${token}/getMe`
+      `https://api-kidsgram.duckdns.org/bot${token}/getUpdates`,
+      { method: "POST" }
     );
 
     const data = await response.json();
 
-    return res.status(response.status).json({
+    return res.status(200).json({
       ok: data.ok,
-      description: data.description || null,
-      bot: data.result
-        ? {
-            username: data.result.username,
-            first_name: data.result.first_name
-          }
-        : null
+      updates: (data.result || []).map(update => ({
+        update_id: update.update_id,
+        message: update.message ? {
+          chat_id: update.message.chat?.id,
+          user_id: update.message.from?.id,
+          username: update.message.from?.username,
+          text: update.message.text
+        } : null
+      })),
+      error: data.description || null
     });
-  } catch {
-    return res.status(500).json({ error: "Connection error" });
+  } catch (error) {
+    return res.status(500).json({ error: String(error) });
   }
 }
