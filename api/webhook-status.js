@@ -1,9 +1,5 @@
 
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
   const token = process.env.BOT_TOKEN;
   const key = process.env.TEST_INVOICE_KEY;
 
@@ -21,22 +17,25 @@ export default async function handler(req, res) {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({})
+        body: JSON.stringify({}),
+        signal: AbortSignal.timeout(20000)
       }
     );
 
-    const data = await response.json();
+    const raw = await response.text();
 
     return res.status(200).json({
       http_status: response.status,
-      api_ok: data.ok,
-      webhook: data.result || null,
-      description: data.description || null
+      response: raw
     });
   } catch (error) {
     return res.status(500).json({
-      error: "Connection error",
-      details: String(error)
+      error: error.name,
+      message: error.message,
+      cause: error.cause ? {
+        code: error.cause.code,
+        message: error.cause.message
+      } : null
     });
   }
 }
