@@ -1,14 +1,9 @@
 
 export default async function handler(req, res) {
   const token = process.env.BOT_TOKEN;
-  const key = process.env.TEST_INVOICE_KEY;
 
-  if (!token || !key) {
-    return res.status(500).json({ error: "Missing configuration" });
-  }
-
-  if (req.query.key !== key) {
-    return res.status(403).json({ error: "Access denied" });
+  if (!token) {
+    return res.status(500).json({ error: "BOT_TOKEN missing" });
   }
 
   try {
@@ -17,25 +12,22 @@ export default async function handler(req, res) {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-        signal: AbortSignal.timeout(20000)
+        body: JSON.stringify({})
       }
     );
 
-    const raw = await response.text();
+    const data = await response.json();
 
     return res.status(200).json({
       http_status: response.status,
-      response: raw
+      ok: data.ok,
+      result: data.result || null,
+      description: data.description || null
     });
   } catch (error) {
     return res.status(500).json({
-      error: error.name,
-      message: error.message,
-      cause: error.cause ? {
-        code: error.cause.code,
-        message: error.cause.message
-      } : null
+      error: "Connection error",
+      message: error.message
     });
   }
 }
